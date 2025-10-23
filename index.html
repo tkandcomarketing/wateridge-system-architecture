@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TWG Seller Lead Funnel | Decision Tree & System Architecture</title>
+    <style>
+        :root {
+            --navy: #2A5E6F;
+            --teal: #46A8B3;
+            --blush: #F4E4E1;
+            --gray: #5A5A5A;
+            --light-bg: #F9F9F9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--gray);
+            background: white;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid var(--teal);
+        }
+
+        h1 {
+            font-family: 'Libre Baskerville', serif;
+            color: var(--navy);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--teal);
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border: 2px solid var(--light-bg);
+            border-left: 5px solid var(--teal);
+            padding: 30px;
+            margin-bottom: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-family: 'Libre Baskerville', serif;
+            color: var(--navy);
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-purpose {
+            background: var(--blush);
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border-radius: 6px;
+            border-left: 4px solid var(--teal);
+        }
+
+        .section-purpose strong {
+            color: var(--navy);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        h2 {
+            color: var(--navy);
+            font-size: 1.5em;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--blush);
+        }
+
+        h3 {
+            color: var(--teal);
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        .tag-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .tag-card {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--teal);
+        }
+
+        .tag-card h4 {
+            color: var(--navy);
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .tag-example {
+            background: white;
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: var(--gray);
+            border: 1px solid #e0e0e0;
+        }
+
+        .flow-diagram {
+            background: var(--light-bg);
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .flow-box {
+            background: white;
+            border: 2px solid var(--teal);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        .arrow {
+            text-align: center;
+            color: var(--teal);
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th {
+            background: var(--navy);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: var(--light-bg);
+        }
+
+        .note-box {
+            background: #FFF9E6;
+            border-left: 4px solid #FFD700;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+
+        .note-box strong {
+            color: var(--navy);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+
+        li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: var(--blush);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .channel-card {
+            background: white;
+            border: 2px solid var(--light-bg);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 5px solid var(--teal);
+        }
+
+        .channel-card h4 {
+            color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .tag-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TWG Seller Lead Funnel</h1>
+            <p class="subtitle">System Architecture Map</p>
+            <p style="margin-top: 15px; color: var(--gray);">Strategic Overview + Technical Implementation Guide<br>October 2025 | Working Document</p>
+        </header>
+
+        <!-- LEAD CATEGORIES OVERVIEW -->
+        <div class="section">
+            <h2 class="section-title">👥 Lead Categories & Flow Overview</h2>
+
+            <h3>The 5 Lead Types in Your Funnel</h3>
+
+            <div class="tag-grid">
+                <div class="tag-card" style="border-left-color: #4CAF50;">
+                    <h4 style="color: #2E7D32;">🆕 NEW LEADS</h4>
+                    <p><strong>Who:</strong> Just entered your system (Day 0)</p>
+                    <p><strong>Source:</strong> Website, JotForm, Social, Paid Ads</p>
+                    <p><strong>Status:</strong> Status_NewLead</p>
+                    <p><strong>Action:</strong> Auto-route to appropriate sequence based on entry source</p>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><strong>Goal:</strong> Convert cold traffic into warm leads through systematic nurture</p>
+                </div>
+
+                <div class="tag-card" style="border-left-color: #FF9800;">
+                    <h4 style="color: #E65100;">🔥 HOT LEADS</h4>
+                    <p><strong>Who:</strong> Booked appointment</p>
+                    <p><strong>3 Sub-Categories:</strong></p>
+                    <ul style="margin-top: 8px; font-size: 0.9em;">
+                        <li><strong>Active Deal:</strong> Working with Danielle now (Status_HotLead_ActiveDeal)</li>
+                        <li><strong>Waitlist:</strong> Selling later, specific timeline (Status_HotLead_Waitlist + Waitlist_Date tag)</li>
+                        <li><strong>Lost:</strong> Lost to competitor or changed plans (Status_HotLead_Lost)</li>
+                    </ul>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><strong>Goal:</strong> Active = Close the deal | Waitlist = Keep warm | Lost = Re-engage later</p>
+                </div>
+
+                <div class="tag-card" style="border-left-color: #2196F3;">
+                    <h4 style="color: #1565C0;">💧 WARM LEADS</h4>
+                    <p><strong>Who:</strong> Engaged 1+ opens/clicks or subscribed to Homebot but haven't booked appt. yet</p>
+                    <p><strong>Status:</strong> Can have multiple, i.e. Status_CompletedSequence or Status_InSeq06_ExtendedNurture</p>
+                    <p><strong>Action:</strong> Extended Nurture (quarterly) + Newsletter (bi-weekly)</p>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><strong>Goal:</strong> Stay top-of-mind during 12-18 month luxury market decision cycle</p>
+                </div>
+
+                <div class="tag-card" style="border-left-color: #9E9E9E;">
+                    <h4 style="color: #424242;">❄️ COLD/DORMANT LEADS</h4>
+                    <p><strong>Who:</strong> No engagement in 90+ days</p>
+                    <p><strong>Status:</strong> Status_Dormant</p>
+                    <p><strong>Action:</strong> Database Reactivation (2 attempts spaced 90 days apart)</p>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><strong>Goal:</strong> Re-engage dormant database. After 2 failed attempts → Annual Fresh Start (January only each year)</p>
+                </div>
+
+                <div class="tag-card" style="border-left-color: #F44336;">
+                    <h4 style="color: #C62828;">🚫 LOST LEADS</h4>
+                    <p><strong>Who:</strong> Were once hot (booked appointment with Danielle) but lost to competitor or changed plans</p>
+                    <p><strong>Status:</strong> Status_HotLead_Lost</p>
+                    <p><strong>Action:</strong> Newsletter only (long-term brand awareness)</p>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><strong>Goal:</strong> Keep door open - they were qualified but timing/circumstances didn't work. Life changes may bring them back.</p>
+                </div>
+            </div>
+
+            <h3>How Leads Move Through The Funnel</h3>
+
+            <div class="flow-diagram">
+                <div class="flow-box" style="background: #E8F5E9; border-color: #4CAF50;">
+                    <strong>NEW LEAD ENTERS</strong><br>
+                    Website / JotForm / Social / Paid Ads<br>
+                    ↓<br>
+                    Auto-tagged with Source_xyz + Status_NewLead
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box" style="background: #FFF3E0; border-color: #FF9800;">
+                    <strong>SEQUENCE ROUTING (30-60 days)</strong><br>
+                    IF Website/Social/Paid → New Seller Welcome (30d)<br>
+                    IF Event → Event Lead Nurture (60d)<br>
+                    IF Dormant → Database Reactivation (45d)
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box" style="background: #FFEBEE; border-color: #F44336;">
+                    <strong>BEHAVIOR-BASED SPLIT</strong><br>
+                    <strong>🔥 HOT:</strong> Booked appointment → Lofty for active / back to Mailchimp for waitlist "want to sell later"<br>
+                    <strong>💧 WARM:</strong> Engaged but haven't booked → Extended Nurture + Newsletter<br>
+                    <strong>❄️ COLD:</strong> No engagement → Reactivation attempts (3x over 12mo including January Fresh Start sequence)
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box" style="background: #E3F2FD; border-color: #2196F3;">
+                    <strong>LONG-TERM MANAGEMENT (365+ days)</strong><br>
+                    <strong>Hot Leads Active Deals:</strong> Lofty with Danielle (Status_HotLead_ActiveDeal)<br>
+                    <strong>Hot Leads Waitlist:</strong> Newsletter + Extended Nurture + 2 Month Out Check-in<br>
+                    <strong>Warm:</strong> Quarterly Extended Nurture + Bi-weekly Newsletter<br>
+                    <strong>Cold:</strong> Failed 2 reactivations → Annual Fresh Start (January)<br>
+                    <strong>Lost (Hot → Lost):</strong> Were qualified but lost to competitor → Newsletter
+                </div>
+            </div>
+
+            <div class="note-box">
+                <strong>🎯 Key Insight:</strong> Your funnel is designed for the luxury market's 12-18 month decision cycle. Quick conversions happen (some leads book in 30 days), but most quality sellers take 6-12 months from first touch to listing. The system nurtures both timelines automatically.
+            </div>
+        </div>
+
+        <!-- TAGGING STRATEGY -->
+        <div class="section">
+            <h2 class="section-title">📌 Tagging Strategy</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                Tags are the foundation of automation. They determine which sequences people enter, enable behavioral tracking, and provide attribution data. Without proper tagging, we can't route leads intelligently or measure what's working.
+            </div>
+
+            <p><strong>4 Core Tag Categories:</strong> Source, Status, Waitlist, Tool Engagement</p>
+
+            <div class="tag-grid">
+                <div class="tag-card">
+                    <h4>🎯 SOURCE TAGS</h4>
+                    <p><strong>Purpose:</strong> Attribution tracking - where did this lead come from?</p>
+                    <p><strong>Naming Convention:</strong> Source_[Platform]_[Specific Entry Point]_[Context]</p>
+                    <p style="margin-top: 10px; font-size: 0.9em;"><em>Include context/content type for QR codes, social posts, and other variable sources</em></p>
+                    <div class="tag-example">Source_Website_HomeValuation</div>
+                    <div class="tag-example">Source_Website_SellerChecklist</div>
+                    <div class="tag-example">Source_Website_ContactForm</div>
+                    <div class="tag-example">Source_JotForm_EventSignup</div>
+                    <div class="tag-example">Source_JotForm_StarbucksStrategy</div>
+                    <div class="tag-example">Source_JotForm_QRCode_OpenHouse</div>
+                    <div class="tag-example">Source_JotForm_QRCode_ForSaleSign</div>
+                    <div class="tag-example">Source_JotForm_QRCode_EventTable</div>
+                    <div class="tag-example">Source_Social_Instagram_SellerChecklist</div>
+                    <div class="tag-example">Source_Social_Instagram_Homebot</div>
+                    <div class="tag-example">Source_Social_Instagram_Event</div>
+                    <div class="tag-example">Source_Social_Facebook_SellerChecklist</div>
+                    <div class="tag-example">Source_Social_Facebook_Event</div>
+                    <div class="tag-example">Source_Paid_GoogleAds</div>
+                    <div class="tag-example">Source_Paid_YouTubeAds</div>
+                    <div class="tag-example">Source_Manual_Import</div>
+                </div>
+
+                <div class="tag-card">
+                    <h4>🔄 STATUS TAGS</h4>
+                    <p><strong>Purpose:</strong> Funnel position routing - what sequence are they in or where should they go?</p>
+                    <p><strong>Naming Convention:</strong> Status_[Current Stage/Sequence]</p>
+                    <div class="tag-example">Status_NewLead</div>
+                    <div class="tag-example">Status_InSeq01_NewSellerWelcome</div>
+                    <div class="tag-example">Status_InSeq02_EventNurture</div>
+                    <div class="tag-example">Status_InSeq03_Reactivation</div>
+                    <div class="tag-example">Status_InSeq05_FreshStart</div>
+                    <div class="tag-example">Status_InSeq06_ExtendedNurture</div>
+                    <div class="tag-example">Status_CompletedSequence</div>
+                    <div class="tag-example">Status_HotLead_ActiveDeal</div>
+                    <div class="tag-example">Status_HotLead_Waitlist</div>
+                    <div class="tag-example">Status_HotLead_Lost</div>
+                    <div class="tag-example">Status_Reengaged</div>
+                    <div class="tag-example">Status_Dormant</div>
+                    <div class="tag-example">Status_PermanentNewsletter</div>
+                    <div class="tag-example">Status_DoNotContact</div>
+                    <p style="margin-top: 15px; padding: 12px; background: #FFF9E6; border-radius: 6px; font-size: 0.9em;">
+                        <strong>Note on Hot Lead Categories:</strong><br>
+                        • <strong>Status_HotLead_ActiveDeal</strong> = Currently working with Danielle in Lofty (exclude from all Mailchimp sequences)<br>
+                        • <strong>Status_HotLead_Waitlist</strong> = Booked appointment but selling later (back in Mailchimp with Waitlist tag for timeline)<br>
+                        • <strong>Status_HotLead_Lost</strong> = Lost listing to competitor or changed plans (back in Mailchimp for future re-engagement)
+                    </p>
+                    <p style="margin-top: 10px; padding: 12px; background: #E3F2FD; border-radius: 6px; font-size: 0.9em;">
+                        <strong>Note on SEQ-04 Newsletter:</strong> Newsletter doesn't get its own Status tag because it's not a sequence you "enter" - it's the default state for warm leads unless they're actively in another sequence.
+                    </p>
+                </div>
+
+                <div class="tag-card">
+                    <h4>📅 WAITLIST TAGS</h4>
+                    <p><strong>Purpose:</strong> Future timeline management - when does this lead plan to sell?</p>
+                    <p><strong>Naming Convention:</strong> Waitlist_[Full Month Name]_[Year]</p>
+                    <p><em>Use full month names, not abbreviations, to avoid confusion</em></p>
+                    <div class="tag-example">Waitlist_March_2026</div>
+                    <div class="tag-example">Waitlist_June_2026</div>
+                    <div class="tag-example">Waitlist_September_2026</div>
+                    <div class="tag-example">Waitlist_Spring_2026 (if month unknown)</div>
+                    <div class="tag-example">Waitlist_Summer_2026 (if month unknown)</div>
+                    <div class="tag-example">Waitlist_Fall_2026 (if month unknown)</div>
+                    <div class="tag-example">Waitlist_Winter_2026 (if month unknown)</div>
+                    <p style="margin-top: 10px;"><strong>Note:</strong> Use seasons (not quarters) when exact month is unknown</p>
+                    <p style="margin-top: 15px; padding: 12px; background: #E8F5E9; border-radius: 6px; font-size: 0.9em;">
+                        <strong>How Waitlist Tags Work With Status Tags:</strong><br>
+                        Waitlist tags are added to Status tags, not replacements.<br><br>
+                        <strong>Example:</strong> Lead books appointment, wants to sell Spring 2026<br>
+                        • Status Tag: <code>Status_HotLead_Waitlist</code> (funnel position)<br>
+                        • Waitlist Tag: <code>Waitlist_Spring_2026</code> (timeline)<br>
+                        • Together both tags enable: Newsletter + Timeline-based check-in + Extended Nurture
+                    </p>
+                </div>
+
+                <div class="tag-card">
+                    <h4>🛠️ TOOL ENGAGEMENT TAGS</h4>
+                    <p><strong>Purpose:</strong> Track engagement with specific tools/features</p>
+                    <p><strong>Naming Convention:</strong> Tool_[Tool Name]_[Status]</p>
+                    <div class="tag-example">Tool_Homebot_Active</div>
+                    <div class="tag-example">Tool_Homebot_Inactive</div>
+                </div>
+            </div>
+
+            <div class="note-box">
+                <strong>📊 Segments vs. Tags</strong>
+                We won't use "Hot/Warm/Cold" as TAGS. Instead, we use <span class="highlight">segments</span> to dynamically group contacts based on behavior:
+                <ul style="margin-top: 10px;">
+                    <li><strong>Hot Segment:</strong> Any contact with Status_HotLead</li>
+                    <li><strong>Warm Segment:</strong> Opened / Clicked 1+ times in last 60 days or subscribed to Homebot</li>
+                    <li><strong>Cold Segment:</strong> No opens/clicks in 90+ days</li>
+                </ul>
+                This keeps tagging simple while allowing behavioral filtering.
+            </div>
+        </div>
+
+        <!-- SEQUENCE LABELING -->
+        <div class="section">
+            <h2 class="section-title">📬 Sequence Structure & Naming</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                Clear sequence naming eliminates confusion when troubleshooting or making updates. Naming convention makes it immediately obvious what each automation does and who it targets.
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sequence #</th>
+                        <th>Sequence Name</th>
+                        <th>Purpose</th>
+                        <th>Duration</th>
+                        <th>Entry Trigger</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>SEQ-01</strong></td>
+                        <td><strong>New Seller Welcome</strong></td>
+                        <td>Convert cold website/ad traffic into warm leads</td>
+                        <td>30 days</td>
+                        <td>Source tag = Website OR Social OR Paid</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SEQ-02</strong></td>
+                        <td><strong>Event Lead Nurture</strong></td>
+                        <td>Build trust with face-to-face event attendees</td>
+                        <td>60 days</td>
+                        <td>Source tag = JotForm Event</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SEQ-03</strong></td>
+                        <td><strong>Database Reactivation</strong></td>
+                        <td>Re-engage dormant leads (safety net)</td>
+                        <td>45 days</td>
+                        <td>Status = Dormant (90+ days inactive)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SEQ-04</strong></td>
+                        <td><strong>Dynamic Newsletter</strong></td>
+                        <td>Brand awareness + community connection</td>
+                        <td>Ongoing (bi-weekly)</td>
+                        <td>All active leads (excluding sequences)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SEQ-05</strong></td>
+                        <td><strong>Annual Fresh Start</strong></td>
+                        <td>Final check-in before permanent NL / Fresh Start archive</td>
+                        <td>14 days</td>
+                        <td>Failed 2 reactivation attempts (January only)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SEQ-06</strong></td>
+                        <td><strong>Extended Nurture</strong></td>
+                        <td>Match 12-18 month luxury decision cycle</td>
+                        <td>365 days (Quarterly)</td>
+                        <td>Completed initial sequence, didn't book</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- LEAD FLOW DIAGRAM -->
+        <div class="section">
+            <h2 class="section-title">🌊 Lead Flow & Routing Logic</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                This visual map shows exactly how leads move through your system. It prevents leads from falling through cracks and ensures everyone receives appropriate nurture based on their entry point and behavior.
+            </div>
+
+            <div class="flow-diagram">
+                <div class="flow-box">
+                    <strong>ENTRY POINTS</strong>
+                    <p>All leads enter through one of these sources:</p>
+                    <ul>
+                        <li>Website Forms (Home Valuation, Seller Checklist, Contact)</li>
+                        <li>JotForm (Events, Starbucks & Strategy, QR Codes)</li>
+                        <li>Social Media (Instagram, Facebook)</li>
+                        <li>Paid Ads (Google, YouTube)</li>
+                        <li>Manual Import (Database uploads)</li>
+                    </ul>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box">
+                    <strong>AUTO-TAGGING</strong>
+                    <p>System automatically applies tags:</p>
+                    <ul>
+                        <li>Source Tag (e.g., Source_Website_HomeValuation)</li>
+                        <li>Status Tag (Status_NewLead)</li>
+                        <li>Timestamp (Entry Date)</li>
+                    </ul>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box">
+                    <strong>SEQUENCE ROUTING (Days 0-90)</strong>
+                    <p>Mailchimp routes based on source tag:</p>
+                    <ul>
+                        <li><strong>IF</strong> Source = Website/Social/Paid → <strong>New Seller Welcome</strong> (30 days)</li>
+                        <li><strong>IF</strong> Source = JotForm Event → <strong>Event Lead Nurture</strong> (60 days)</li>
+                        <li><strong>IF</strong> Status = Dormant → <strong>Database Reactivation</strong> (45 days)</li>
+                    </ul>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box">
+                    <strong>POST-SEQUENCE ROUTING (Day 31-365)</strong>
+                    <p>After completing initial sequence:</p>
+                    <ul>
+                        <li><strong>IF</strong> Booked appointment → Status_HotLead → Handoff to Lofty + Newsletter</li>
+                        <li><strong>IF</strong> Engaged but didn't book → <strong>Extended Nurture</strong> (quarterly, 12 months) + Newsletter</li>
+                        <li><strong>IF</strong> No engagement → <strong>Database Reactivation</strong> (attempt 1 of 2 + Jan Fresh Start)</li>
+                    </ul>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box">
+                    <strong>NEWSLETTER SUPPRESSION LOGIC</strong>
+                    <p>Newsletter runs bi-weekly for ALL leads EXCEPT:</p>
+                    <ul>
+                        <li>Currently in New Seller Welcome (Days 0-30)</li>
+                        <li>Currently in Event Lead Nurture (Days 0-60)</li>
+                        <li>Currently in Database Reactivation (Days 0-45)</li>
+                        <li>Status = DoNotContact</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><em>Purpose: Prevent email fatigue while maintaining consistent touchpoints</em></p>
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="flow-box">
+                    <strong>LONG-TERM MANAGEMENT (Beyond 365 Days)</strong>
+                    <ul>
+                        <li><strong>Warm Leads:</strong> Continue Extended Nurture + Newsletter indefinitely</li>
+                        <li><strong>Cold Leads:</strong> After 2 failed reactivation attempts (spaced 90 days apart) → Annual Fresh Start (January only)</li>
+                        <li><strong>Hot Leads - Active Deal:</strong> Tagged Status_HotLead_ActiveDeal, moved to Lofty for Danielle's personal management, excluded from all Mailchimp sequences except Newsletter</li>
+                        <li><strong>Hot Leads - Waitlist:</strong> Tagged Status_HotLead_Waitlist + Waitlist_[Season/Month]_[Year], moved BACK to Mailchimp for Newsletter + 2 month out from selling window check-in</li>
+                        <li><strong>Hot Leads - Lost:</strong> Tagged Status_HotLead_Lost, moved back to Mailchimp + Newsletter. These were qualified leads who booked with Danielle but chose another agent or circumstances changed.</li>
+                        <li><strong>Never-Engaged Leads:</strong> Failed Annual Fresh Start → Newsletter only for long-term brand awareness + Annual Jan Fresh Start</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLACK NOTIFICATIONS -->
+        <div class="section">
+            <h2 class="section-title">🔔 Slack Notification System</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                Real-time visibility prevents hot leads from going cold. Weekly digests keep the team informed without notification overload. Monthly recaps enable strategic decision-making based on trends.
+            </div>
+
+            <div class="channel-card">
+                <h4>📥 #new-leads</h4>
+                <p><strong>Trigger:</strong> New lead enters system (any source)</p>
+                <p><strong>Frequency:</strong> Weekly digest (Mondays at 9am)</p>
+                <p><strong>Content:</strong></p>
+                <ul>
+                    <li>Lead name + source tag</li>
+                    <li>Week's total: [X] new leads</li>
+                    <li>Source breakdown (Website: 5, Events: 3, Social: 2)</li>
+                </ul>
+            </div>
+
+            <div class="channel-card">
+                <h4>🔥 #hot-leads</h4>
+                <p><strong>Trigger:</strong> Lead becomes hot (appointment booked via Calendly OR Jotform Starbucks Strategy)</p>
+                <p><strong>Frequency:</strong> Real-time (immediate notification)</p>
+                <p><strong>Content:</strong></p>
+                <ul>
+                    <li>🔥 HOT LEAD ALERT</li>
+                    <li>Name + phone + email</li>
+                    <li>Entry source + days in system</li>
+                    <li>Trigger action (e.g., "Booked Starbucks & Strategy via Calendly")</li>
+                    <li>Link to Lofty CRM profile</li>
+                </ul>
+                <p style="margin-top: 10px; padding: 10px; background: #FFF9E6; border-radius: 6px; font-size: 0.9em;">
+                    <strong>Note:</strong> After consultation, Danielle/Sam manually updates status:<br>
+                    • <code>Status_HotLead_ActiveDeal</code> = Moving forward now<br>
+                    • <code>Status_HotLead_Waitlist</code> + Waitlist tag = Selling later<br>
+                    • <code>Status_HotLead_Lost</code> = Lost to competitor or no longer moving
+                </p>
+            </div>
+
+            <div class="channel-card">
+                <h4>🔄 #lead-transitions</h4>
+                <p><strong>Trigger:</strong> Lead moves between sequences or statuses</p>
+                <p><strong>Frequency:</strong> Monthly recap (1st of month at 9am)</p>
+                <p><strong>Content:</strong></p>
+                <ul>
+                    <li>Completed sequences: [X] finished New Seller Welcome</li>
+                    <li>Moved to Extended Nurture: [X] leads</li>
+                    <li>Became hot: [X] leads</li>
+                    <li>Entered Database Reactivation: [X] leads</li>
+                </ul>
+            </div>
+
+            <div class="channel-card">
+                <h4>📊 #monthly-digest</h4>
+                <p><strong>Trigger:</strong> Automated monthly report</p>
+                <p><strong>Frequency:</strong> 1st of each month at 9am</p>
+                <p><strong>Content:</strong></p>
+                <ul>
+                    <li>Total active leads in system</li>
+                    <li>Sequence performance (open rates, click rates)</li>
+                    <li>Hot leads generated: [X]</li>
+                    <li>Source attribution breakdown</li>
+                    <li>Top-performing content/emails</li>
+                    <li>Recommendations for optimization</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- UTM TRACKING -->
+        <div class="section">
+            <h2 class="section-title">🔗 UTM Tracking Plan</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                UTM parameters provide granular attribution data in Google Analytics. Without them, we can't determine which specific campaigns, content pieces, or channels drive the most valuable leads.
+            </div>
+
+            <h3>UTM Parameter Structure</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Purpose</th>
+                        <th>Format</th>
+                        <th>Example</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>utm_source</code></td>
+                        <td>High-level marketing channel category</td>
+                        <td>Channel type (lowercase)</td>
+                        <td>email, social, paid, organic, referral, direct</td>
+                    </tr>
+                    <tr>
+                        <td><code>utm_medium</code></td>
+                        <td>Specific platform or tool within that channel</td>
+                        <td>Platform name (lowercase)</td>
+                        <td>mailchimp, instagram, facebook, youtube, google</td>
+                    </tr>
+                    <tr>
+                        <td><code>utm_campaign</code></td>
+                        <td>Specific campaign name</td>
+                        <td>Descriptive_underscore_format</td>
+                        <td>seller_checklist_q4, spring_listing_promo</td>
+                    </tr>
+                    <tr>
+                        <td><code>utm_content</code></td>
+                        <td>Differentiates similar content within same campaign</td>
+                        <td>Specific_variation</td>
+                        <td>video_cta, image_ad, text_link, story_post</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>UTM Naming Conventions</h3>
+            <div class="note-box">
+                <strong>Rules for Consistency:</strong>
+                <ol>
+                    <li>Always use lowercase</li>
+                    <li>Use underscores (not spaces or hyphens) between words</li>
+                    <li>Be specific but concise (seller_checklist NOT download_our_amazing_seller_preparation_checklist_2025)</li>
+                    <li>Include date/quarter for time-bound campaigns (q4_2025, spring_2026)</li>
+                    <li>Use consistent naming for recurring campaigns</li>
+                </ol>
+            </div>
+
+            <h3>Example UTM Strings</h3>
+            <div class="tag-example" style="margin: 10px 0;">
+                <strong>Instagram Story - Home Valuation CTA:</strong><br>
+                ?utm_source=social&utm_medium=instagram&utm_campaign=home_valuation_q4&utm_content=story_swipe_up
+            </div>
+            <div class="tag-example" style="margin: 10px 0;">
+                <strong>Google Ads - Seller Guide Download:</strong><br>
+                ?utm_source=paid&utm_medium=google&utm_campaign=seller_guide_q4&utm_content=text_ad
+            </div>
+            <div class="tag-example" style="margin: 10px 0;">
+                <strong>Email Newsletter - Event Registration:</strong><br>
+                ?utm_source=email&utm_medium=mailchimp&utm_campaign=newsletter_october&utm_content=event_cta
+            </div>
+            <div class="tag-example" style="margin: 10px 0;">
+                <strong>Facebook Post - Homebot Signup:</strong><br>
+                ?utm_source=social&utm_medium=facebook&utm_campaign=homebot_promo_q4&utm_content=organic_post
+            </div>
+            <div class="tag-example" style="margin: 10px 0;">
+                <strong>YouTube Ad - Seller Checklist:</strong><br>
+                ?utm_source=paid&utm_medium=youtube&utm_campaign=seller_checklist_video&utm_content=pre_roll_ad
+            </div>
+
+            <div class="note-box">
+                <strong>📋 UTM Template Spreadsheet</strong>
+                <p>A separate UTM tracking spreadsheet will be created as part of this project to:</p>
+                <ul>
+                    <li>Store all UTM strings in one centralized location</li>
+                    <li>Auto-generate properly formatted URLs</li>
+                    <li>Track which campaigns are currently active</li>
+                    <li>Provide historical reference for past campaigns</li>
+                    <li>Ensure team consistency when creating new links</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- GA4 TRACKING -->
+        <div class="section">
+            <h2 class="section-title">📈 Google Analytics 4 (GA4) Tracking Setup</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                GA4 goal tracking measures conversion events (appointments booked, forms submitted, Homebot signups). This data reveals which marketing efforts actually drive outcomes, not just traffic.
+            </div>
+
+            <h3>Tracking Events</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Trigger Condition</th>
+                        <th>Why It Matters</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>appointment_booked</strong></td>
+                        <td>User clicks "Schedule" button OR lands on confirmation page</td>
+                        <td>Primary conversion goal - direct lead quality indicator</td>
+                    </tr>
+                    <tr>
+                        <td><strong>homebot_signup</strong></td>
+                        <td>User submits Homebot registration form</td>
+                        <td>Long-term engagement tool - tracks who's monitoring their home value</td>
+                    </tr>
+                    <tr>
+                        <td><strong>form_submission</strong></td>
+                        <td>Any form submit (contact, valuation, checklist download)</td>
+                        <td>Lead generation volume - tracks top-of-funnel performance</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="note-box">
+                <strong>📊 GA4 vs. Zapier Tracking - Which Do We Need?</strong>
+                
+                <p style="margin-top: 15px;"><strong>The Question:</strong> Since we're already using Zapier to log hot leads and closed listings to Google Sheets, do we also need GA4 event tracking? Isn't this redundant?</p>
+
+                <p style="margin-top: 15px;"><strong>Short Answer:</strong> We'll need both for different purposes.</p>
+
+                <table style="margin-top: 15px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Tool</th>
+                            <th style="width: 40%;">What It Tracks</th>
+                            <th style="width: 40%;">What We'll Learn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GA4</strong></td>
+                            <td>
+                                • Website behavior (pages viewed, time on site)<br>
+                                • Conversion events (forms submitted, appointments booked)<br>
+                                • Traffic sources & attribution<br>
+                                • User journey through website
+                            </td>
+                            <td>
+                                • Which marketing channels drive most website traffic?<br>
+                                • Which pages convert best?<br>
+                                • Where do people drop off?<br>
+                                • What path do leads take before converting?
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Zapier Sheets</strong></td>
+                            <td>
+                                • Hot lead conversions (name, source, date)<br>
+                                • Closed listings (revenue, timeline)<br>
+                                • Direct ROI calculation data<br>
+                                • Lead lifecycle completion
+                            </td>
+                            <td>
+                                • Which lead sources actually close deals?<br>
+                                • How long does it take from lead → close?<br>
+                                • What's my cost per acquisition?<br>
+                                • Which sequences drive revenue?
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p style="margin-top: 20px;"><strong>Why You Need Both:</strong></p>
+                <ul>
+                    <li><strong>GA4</strong> = Diagnose marketing performance (what's working/not working on website)</li>
+                    <li><strong>Zapier Sheets</strong> = Prove ROI (which efforts made money)</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Example Scenario:</strong></p>
+                <ul style="margin-top: 10px;">
+                    <li>GA4 shows: "Instagram traffic doubled, but Home Valuation form submissions dropped 40%"</li>
+                    <li>Zapier Sheets show: "Instagram leads who DO convert close 2x faster than Google Ads leads"</li>
+                    <li><strong>Decision:</strong> Instagram traffic is more valuable (quality over quantity), but need to improve website Home Valuation page for better conversion</li>
+                </ul>
+            </div>
+            
+        </div>
+
+        <!-- DATA LOGGING -->
+        <div class="section">
+            <h2 class="section-title">📊 Data Logging & Reporting</h2>
+            
+            <div class="section-purpose">
+                <strong>WHY WE NEED THIS:</strong>
+                Simple tracking of hot leads and closed deals provides clear ROI visibility. Google Sheets logging creates an audit trail showing which marketing efforts directly result in revenue.
+            </div>
+
+            <h3>Three-Tiered Tracking via Zapier</h3>
+
+            <div class="channel-card">
+                <h4>📋 Sheet 1: Hot Lead Conversions</h4>
+                <p><strong>Purpose:</strong> Track when leads book appointments</p>
+                <p><strong>Trigger:</strong> Status changes to Status_HotLead OR Calendly appointment booked</p>
+                <p><strong>Data Logged:</strong></p>
+                <ul>
+                    <li>Timestamp (date/time appointment booked)</li>
+                    <li>Lead Name</li>
+                    <li>Email Address</li>
+                    <li>Phone Number</li>
+                    <li>Original Source Tag (attribution)</li>
+                    <li>Days in System (entry date → hot date)</li>
+                    <li>Trigger Event (what made them hot: Calendly booking, Jotform, etc.)</li>
+                </ul>
+            </div>
+
+            <div class="channel-card">
+                <h4>📝 Sheet 2: Appointment → Listing Conversions</h4>
+                <p><strong>Purpose:</strong> Track appointment to listing won rate (currently 85%+)</p>
+                <p><strong>Trigger:</strong> Lofty listing status changes to "Active Listing" or "Pending"</p>
+                <p><strong>Data Logged:</strong></p>
+                <ul>
+                    <li>Appointment Date (from Sheet 1)</li>
+                    <li>Listing Won Date</li>
+                    <li>Days from Appointment → Listing Won</li>
+                    <li>Client Name</li>
+                    <li>Property Address</li>
+                    <li>Original Lead Source (from Mailchimp tag)</li>
+                    <li>Projected List Price</li>
+                </ul>
+            </div>
+
+            <div class="channel-card">
+                <h4>🏡 Sheet 3: Closed Listings (Revenue Tracking)</h4>
+                <p><strong>Purpose:</strong> Track final ROI - which marketing sources led to closed deals</p>
+                <p><strong>Trigger:</strong> Listing status in Lofty changes to "Closed" or "Sold"</p>
+                <p><strong>Data Logged:</strong></p>
+                <ul>
+                    <li>Close Date</li>
+                    <li>Client Name</li>
+                    <li>Property Address</li>
+                    <li>Sale Price</li>
+                    <li>Commission Earned</li>
+                    <li>Original Lead Source (from Mailchimp tag)</li>
+                    <li>Days from Lead → Close (complete cycle time)</li>
+                    <li>Days from Listing → Close</li>
+                    <li>Appointment Booking Date (from Sheet 1)</li>
+                </ul>
+            </div>
+
+            <h3>Why Three Sheets?</h3>
+            <div class="note-box">
+                <p><strong>Sheet 1 (Hot Leads)</strong> = Top-of-funnel performance</p>
+                <ul>
+                    <li>Shows which sequences/sources generate appointments fastest</li>
+                    <li>Useful for optimization decisions within weeks</li>
+                    <li>Example: "Website leads book 12% faster than JotForm leads"</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Sheet 2 (Appointment → Listing)</strong> = Mid-funnel conversion quality</p>
+                <ul>
+                    <li>Measures appointment-to-listing conversion rate over time</li>
+                    <li>Identifies which lead sources result in qualified appointments (not just volume)</li>
+                    <li>Example: "Event leads convert to listings at 92% vs. Google Ads at 67%"</li>
+                </ul>
+
+                <p style="margin-top: 15px;"><strong>Sheet 3 (Closed Listings)</strong> = Complete ROI validation</p>
+                <ul>
+                    <li>Connects marketing spend to revenue (takes 12-18 months in luxury market)</li>
+                    <li>Shows true cost per acquisition vs. just cost per lead</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FINAL NOTES -->
+        <div class="section">
+            <h2 class="section-title">📝 Order of Implementation Notes</h2>
+            
+            <h3>Checklist</h3>
+            <ol>
+                <li><strong></strong> Set up Mailchimp sequences + tagging structure + database lead routing transitions</li>
+                <li><strong></strong> Configure Zapier workflows (form → Mailchimp → Lofty)</li>
+                <li><strong></strong> Set up UTM tracking</li>
+                <li><strong></strong> Create Google Sheets logging + test all workflows</li>
+                <li><strong></strong> Launch</li>
+                <li><strong></strong> Set up Slack notifications</li>
+                <li><strong></strong> Implement GA4 events</li>
+            </ol>
+        </div>
+
+        <footer style="text-align: center; margin-top: 60px; padding-top: 30px; border-top: 2px solid var(--blush); color: var(--gray);">
+            <p><strong>The Wateridge Group | Seller Lead Funnel Architecture</strong></p>
+            <p style="margin-top: 10px;">Created by TK & Co Marketing | October 2025</p>
+            <p style="margin-top: 20px; font-size: 0.9em;">This document serves as both a strategic overview and technical implementation guide.<br>
+        </footer>
+    </div>
+</body>
+</html>
